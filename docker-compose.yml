@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: bolna
+      POSTGRES_PASSWORD: bolna
+      POSTGRES_DB: bolna
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bolna"]
+      interval: 5s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://bolna:bolna@db:5432/bolna
+    depends_on:
+      db:
+        condition: service_healthy
